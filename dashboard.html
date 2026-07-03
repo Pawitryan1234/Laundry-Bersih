@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-slate-800">Dashboard</h1>
+    <p class="text-slate-500 mt-1">Ringkasan keuangan Laundry Bersih Cepat</p>
+</div>
+
+<!-- Stat cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <p class="text-sm text-slate-500 font-medium">Total Pendapatan</p>
+        <p class="text-2xl font-bold text-emerald-600 mt-1">{{ ringkasan.total_pendapatan | rupiah }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <p class="text-sm text-slate-500 font-medium">Total Beban</p>
+        <p class="text-2xl font-bold text-red-500 mt-1">{{ ringkasan.total_beban | rupiah }}</p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <p class="text-sm text-slate-500 font-medium">Laba Bersih</p>
+        <p class="text-2xl font-bold {% if ringkasan.laba_bersih >= 0 %}text-brand-600{% else %}text-red-600{% endif %} mt-1">
+            {{ ringkasan.laba_bersih | rupiah }}
+        </p>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <p class="text-sm text-slate-500 font-medium">Total Aset</p>
+        <p class="text-2xl font-bold text-slate-800 mt-1">{{ ringkasan.total_aset | rupiah }}</p>
+    </div>
+</div>
+
+<!-- Secondary stats -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+    <div class="bg-brand-50 rounded-xl border border-brand-200 p-4 flex items-center gap-4">
+        <div class="bg-brand-600 text-white p-3 rounded-lg">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+            </svg>
+        </div>
+        <div>
+            <p class="text-sm text-brand-600">Master Akun</p>
+            <p class="text-xl font-bold text-brand-800">{{ total_akun }} akun</p>
+        </div>
+    </div>
+    <div class="bg-emerald-50 rounded-xl border border-emerald-200 p-4 flex items-center gap-4">
+        <div class="bg-emerald-600 text-white p-3 rounded-lg">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+        </div>
+        <div>
+            <p class="text-sm text-emerald-600">Total Transaksi</p>
+            <p class="text-xl font-bold text-emerald-800">{{ total_transaksi }} transaksi</p>
+        </div>
+    </div>
+    <div class="bg-violet-50 rounded-xl border border-violet-200 p-4 flex items-center gap-4">
+        <div class="bg-violet-600 text-white p-3 rounded-lg">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>
+            </svg>
+        </div>
+        <div>
+            <p class="text-sm text-violet-600">Ekuitas + Laba</p>
+            <p class="text-xl font-bold text-violet-800">{{ (ringkasan.total_ekuitas + ringkasan.laba_bersih) | rupiah }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Recent data -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="font-semibold text-slate-800">Transaksi Terbaru</h2>
+            <a href="{{ url_for('transaksi') }}" class="text-sm text-brand-600 hover:underline">Lihat semua</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3 text-left font-medium">Tanggal</th>
+                        <th class="px-5 py-3 text-left font-medium">Jenis</th>
+                        <th class="px-5 py-3 text-right font-medium">Nominal</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for t in transaksi_terbaru %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-5 py-3 text-slate-600">{{ t.tanggal.strftime('%d/%m/%Y') if t.tanggal else '-' }}</td>
+                        <td class="px-5 py-3 text-slate-800">{{ t.jenis_transaksi }}</td>
+                        <td class="px-5 py-3 text-right font-medium text-slate-800">{{ t.nominal | rupiah }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="px-5 py-8 text-center text-slate-400">Belum ada transaksi</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="font-semibold text-slate-800">Jurnal Terbaru</h2>
+            <a href="{{ url_for('transaksi') }}" class="text-sm text-brand-600 hover:underline">Lihat semua</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3 text-left font-medium">Tanggal</th>
+                        <th class="px-5 py-3 text-left font-medium">Keterangan</th>
+                        <th class="px-5 py-3 text-left font-medium">Ref</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for j in jurnal_terbaru %}
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-5 py-3 text-slate-600">{{ j.tanggal.strftime('%d/%m/%Y') if j.tanggal else '-' }}</td>
+                        <td class="px-5 py-3 text-slate-800">{{ j.keterangan or '-' }}</td>
+                        <td class="px-5 py-3 text-slate-500 font-mono text-xs">{{ j.no_referensi or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="px-5 py-8 text-center text-slate-400">Belum ada jurnal</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

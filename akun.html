@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Master Akun{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-slate-800">Master Akun</h1>
+    <p class="text-slate-500 mt-1">Kelola chart of accounts (COA) bisnis laundry</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Form tambah akun -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="font-semibold text-slate-800 mb-4">Tambah Akun Baru</h2>
+            <form method="POST" action="{{ url_for('akun') }}" class="space-y-4">
+                <div>
+                    <label for="kode_akun" class="block text-sm font-medium text-slate-700 mb-1">Kode Akun</label>
+                    <input type="text" id="kode_akun" name="kode_akun" required maxlength="20"
+                           placeholder="Contoh: 1101"
+                           class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
+                </div>
+                <div>
+                    <label for="nama_akun" class="block text-sm font-medium text-slate-700 mb-1">Nama Akun</label>
+                    <input type="text" id="nama_akun" name="nama_akun" required maxlength="100"
+                           placeholder="Contoh: Kas"
+                           class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
+                </div>
+                <div>
+                    <label for="kategori" class="block text-sm font-medium text-slate-700 mb-1">Kategori</label>
+                    <select id="kategori" name="kategori" required
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm bg-white">
+                        <option value="">-- Pilih Kategori --</option>
+                        {% for kat in kategori_akun %}
+                        <option value="{{ kat }}">{{ kat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="saldo_normal" class="block text-sm font-medium text-slate-700 mb-1">Saldo Normal</label>
+                    <select id="saldo_normal" name="saldo_normal" required
+                            class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm bg-white">
+                        <option value="">-- Pilih Saldo Normal --</option>
+                        {% for sn in saldo_normal %}
+                        <option value="{{ sn }}">{{ sn }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit"
+                        class="w-full bg-brand-600 hover:bg-brand-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors text-sm">
+                    Simpan Akun
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabel akun -->
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200">
+            <div class="px-5 py-4 border-b border-slate-200">
+                <h2 class="font-semibold text-slate-800">Daftar Akun ({{ daftar_akun | length }})</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-50 text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3 text-left font-medium">Kode</th>
+                            <th class="px-5 py-3 text-left font-medium">Nama Akun</th>
+                            <th class="px-5 py-3 text-left font-medium">Kategori</th>
+                            <th class="px-5 py-3 text-left font-medium">Saldo Normal</th>
+                            <th class="px-5 py-3 text-center font-medium">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for a in daftar_akun %}
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-5 py-3 font-mono font-medium text-brand-700">{{ a.kode_akun }}</td>
+                            <td class="px-5 py-3 text-slate-800">{{ a.nama_akun }}</td>
+                            <td class="px-5 py-3">
+                                <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium
+                                    {% if a.kategori == 'Aset' %}bg-blue-100 text-blue-700
+                                    {% elif a.kategori == 'Kewajiban' %}bg-orange-100 text-orange-700
+                                    {% elif a.kategori == 'Ekuitas' %}bg-violet-100 text-violet-700
+                                    {% elif a.kategori == 'Pendapatan' %}bg-emerald-100 text-emerald-700
+                                    {% else %}bg-red-100 text-red-700{% endif %}">
+                                    {{ a.kategori }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3 text-slate-600">{{ a.saldo_normal }}</td>
+                            <td class="px-5 py-3 text-center">
+                                <div class="flex items-center justify-center gap-2">
+                                    <a href="{{ url_for('edit_akun', kode_akun=a.kode_akun) }}"
+                                       class="text-brand-600 hover:text-brand-800 text-xs font-medium">Edit</a>
+                                    <form method="POST" action="{{ url_for('delete_akun', kode_akun=a.kode_akun) }}"
+                                          onsubmit="return confirm('Yakin hapus akun {{ a.kode_akun }}?')">
+                                        <button type="submit" class="text-red-500 hover:text-red-700 text-xs font-medium">Hapus</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="px-5 py-8 text-center text-slate-400">Belum ada akun terdaftar</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

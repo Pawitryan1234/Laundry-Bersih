@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Transaksi & Jurnal{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-slate-800">Transaksi & Jurnal Umum</h1>
+    <p class="text-slate-500 mt-1">Input transaksi operasional — jurnal otomatis via trigger database</p>
+</div>
+
+<!-- Form input transaksi -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8">
+    <h2 class="font-semibold text-slate-800 mb-4">Input Transaksi Baru</h2>
+    <form method="POST" action="{{ url_for('transaksi') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+            <label for="tanggal" class="block text-sm font-medium text-slate-700 mb-1">Tanggal</label>
+            <input type="date" id="tanggal" name="tanggal" required value="{{ today }}"
+                   class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
+        </div>
+        <div>
+            <label for="jenis_transaksi" class="block text-sm font-medium text-slate-700 mb-1">Jenis Transaksi</label>
+            <select id="jenis_transaksi" name="jenis_transaksi" required
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm bg-white">
+                <option value="">-- Pilih Jenis --</option>
+                {% for jenis in jenis_transaksi %}
+                <option value="{{ jenis }}">{{ jenis }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="nominal" class="block text-sm font-medium text-slate-700 mb-1">Nominal (Rp)</label>
+            <input type="number" id="nominal" name="nominal" required min="1" step="0.01"
+                   placeholder="0"
+                   class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
+        </div>
+        <div>
+            <label for="keterangan" class="block text-sm font-medium text-slate-700 mb-1">Keterangan</label>
+            <input type="text" id="keterangan" name="keterangan" maxlength="255"
+                   placeholder="Opsional"
+                   class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
+        </div>
+        <div class="md:col-span-2 lg:col-span-4">
+            <button type="submit"
+                    class="bg-brand-600 hover:bg-brand-700 text-white font-medium py-2.5 px-6 rounded-lg transition-colors text-sm">
+                Catat Transaksi
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Daftar transaksi -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 mb-8">
+    <div class="px-5 py-4 border-b border-slate-200">
+        <h2 class="font-semibold text-slate-800">Riwayat Transaksi Operasional ({{ daftar_transaksi | length }})</h2>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-500">
+                <tr>
+                    <th class="px-5 py-3 text-left font-medium">ID</th>
+                    <th class="px-5 py-3 text-left font-medium">Tanggal</th>
+                    <th class="px-5 py-3 text-left font-medium">Jenis Transaksi</th>
+                    <th class="px-5 py-3 text-right font-medium">Nominal</th>
+                    <th class="px-5 py-3 text-left font-medium">Keterangan</th>
+                    <th class="px-5 py-3 text-center font-medium">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for t in daftar_transaksi %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-5 py-3 text-slate-400 font-mono text-xs">#{{ t.id_transaksi }}</td>
+                    <td class="px-5 py-3 text-slate-600">{{ t.tanggal.strftime('%d/%m/%Y') if t.tanggal else '-' }}</td>
+                    <td class="px-5 py-3 text-slate-800">{{ t.jenis_transaksi }}</td>
+                    <td class="px-5 py-3 text-right font-medium text-slate-800">{{ t.nominal | rupiah }}</td>
+                    <td class="px-5 py-3 text-slate-500">{{ t.keterangan or '-' }}</td>
+                    <td class="px-5 py-3 text-center">
+                        <form method="POST"
+                              action="{{ url_for('delete_transaksi', id_transaksi=t.id_transaksi) }}"
+                              onsubmit="return confirm('Hapus transaksi #{{ t.id_transaksi }} dan jurnal terkait?')">
+                            <button type="submit"
+                                    class="text-xs text-red-600 hover:text-red-800 font-medium hover:underline">
+                                Hapus
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="px-5 py-8 text-center text-slate-400">Belum ada transaksi</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Jurnal Umum -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-200">
+    <div class="px-5 py-4 border-b border-slate-200">
+        <h2 class="font-semibold text-slate-800">Jurnal Umum</h2>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-500">
+                <tr>
+                    <th class="px-5 py-3 text-left font-medium">No. Jurnal</th>
+                    <th class="px-5 py-3 text-left font-medium">Tanggal</th>
+                    <th class="px-5 py-3 text-left font-medium">Keterangan</th>
+                    <th class="px-5 py-3 text-left font-medium">Ref</th>
+                    <th class="px-5 py-3 text-left font-medium">Kode Akun</th>
+                    <th class="px-5 py-3 text-left font-medium">Nama Akun</th>
+                    <th class="px-5 py-3 text-right font-medium">Debit</th>
+                    <th class="px-5 py-3 text-right font-medium">Kredit</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for j in jurnal_umum %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-5 py-3 font-mono text-xs text-slate-400">#{{ j.id_jurnal }}</td>
+                    <td class="px-5 py-3 text-slate-600">{{ j.tanggal.strftime('%d/%m/%Y') if j.tanggal else '-' }}</td>
+                    <td class="px-5 py-3 text-slate-800">{{ j.keterangan_jurnal or '-' }}</td>
+                    <td class="px-5 py-3 font-mono text-xs text-slate-500">{{ j.no_referensi or '-' }}</td>
+                    <td class="px-5 py-3 font-mono text-brand-700">{{ j.kode_akun }}</td>
+                    <td class="px-5 py-3 text-slate-800">{{ j.nama_akun }}</td>
+                    <td class="px-5 py-3 text-right {% if j.debit %}font-medium text-slate-800{% else %}text-slate-300{% endif %}">
+                        {% if j.debit %}{{ j.debit | rupiah }}{% else %}-{% endif %}
+                    </td>
+                    <td class="px-5 py-3 text-right {% if j.kredit %}font-medium text-slate-800{% else %}text-slate-300{% endif %}">
+                        {% if j.kredit %}{{ j.kredit | rupiah }}{% else %}-{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="px-5 py-8 text-center text-slate-400">Belum ada jurnal — input transaksi untuk memicu trigger</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
